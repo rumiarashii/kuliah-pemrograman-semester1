@@ -1,56 +1,113 @@
 #include <iostream>
 using namespace std;
 
-void bubbleSort(int array[], int size){
-    
-    for (int i = 0; i < size; i++){
-        for (int j = 0; j < size - 1 - i; j++){
-            if (array[j] > array[j + 1]){
-                int temp = array[j];
-                array[j] = array[j + 1];
-                array[j + 1] = temp; 
+void swapInt(int &a, int &b){
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+void bubbleSort(int arr[], int n){
+    for (int i = 0; i < n; i++){
+        for (int j = 0; j < n - 1 - i; j++){
+            if (arr[j] > arr[j + 1]){
+                swapInt(arr[j], arr[j + 1]);
             }
         }
     }
 }
 
-void selectionSort(int array[], int n){
-    for (int i = 0; i < n - 1; i++){
+void selectionSort(int arr[], int n){
+    for (int i = 0; i < n; i++){
         int minIdx = i;
 
-        for (int j = i + 1; j < n; j++){
-            if (array[minIdx] > array[j]) minIdx = j;
+        for (int j = i; j < n; j++){
+            if (arr[j] < arr[minIdx]){
+                minIdx = j;
+            }
         }
 
-        int temp = array[i];
-        array[i] = array[minIdx];
-        array[minIdx] = temp;
+        if (arr[minIdx] != arr[i]){
+            swapInt(arr[i], arr[minIdx]);
+        }
     }
 }
 
-void insertionSort(int array[], int n){
+void insertionSort(int arr[], int n){
+    for (int i = 1; i < n; i++){
+        int key = arr[i]; //kartu yang dipegang saat ini
+        int j = i - 1; //penunjuk untuk kekanan
+
+        while (j >= 0 && arr[j] > key){ //ketika j lebih dari sama dengan 0 dan kartu yang dibelakang lebih besar dari yang dipegang saat ini
+            arr[j + 1] = arr[j]; // tukar kartu yang di
+            j--; //mundurkan j
+        }
+
+        arr[j + 1] = key;
+    }
+}
+
+void cetakArray(int arr[], int n){
     for (int i = 0; i < n; i++){
-        int key = array[i];
-        int j = i - 1;
-
-        while (j >= 0 && array[j] > key){
-            array[j + 1] = array[j];
-            j--;
-        }
-
-        array[j + 1] = key;
+        cout << arr[i] << ' ';
     }
 }
 
+//  2 bagian dari quick sort
+int partisi(int arr[], int low, int high){
+    int pivot = arr[high]; // elemen paling kanan untuk menajdi pivot
+    int i = low - 1; // pembatas batas elemen kecil (zona kanan) dari pivot
+
+    for (int j = low; j < high; j++){
+        // jika elemen saat ini lebih kecil dari pivot, lempar ke zona kiri
+        if (arr[j] > pivot){
+            i++;
+            swapInt(arr[i], arr[j]);
+        }
+    }
+
+    swapInt(arr[i + 1], arr[high]);
+    return i + 1; // kembalikan indeks final pivot
+}
+
+void quickSort(int arr[], int low, int high){
+    if (low < high){
+        // cari posisi final pivot (conquer)
+        int pivotIdx = partisi(arr, low, high);
+
+        // divide kiri secara rekursif
+        quickSort(arr, low, pivotIdx - 1);  
+
+        // divide kanan secare rekursif
+        quickSort(arr, pivotIdx + 1, high);
+    }
+}
 
 int main(){
-    int array[] = {10, 5, 16, 8, 9, 17, 7, 10, 6, 30, 54, 55, 32, 45, 67, 78};
-    int size = 16;
+    int arr[] = {4, 6, 9, 10, 5, 7, 8, 10, 11};
+    int arr2[] = {1, 4, 6, 8, 3, 2, 10, 34, 1};
+    int arr3[] = {2, 4, 4, 2, 1, 8, 1, 10, 7};
+    int arr4[] = {40, 10, 50, 20, 60, 30};
 
-    insertionSort(array, size);
+    int size_1 = sizeof(arr) / sizeof(arr[0]);
+    int size_2 = sizeof(arr2) / sizeof(arr2[0]);
+    int size_3 = sizeof(arr3) / sizeof(arr3[0]);
+    int size_4 = sizeof(arr4) / sizeof(arr4[0]);
 
-    for (int i = 0; i < size; i++){
-        cout << array[i] << ' ';
-    }
+    cout << "Bubble Sort: \n";
+    bubbleSort(arr, size_1);
+    cetakArray(arr, size_1);
+
+    cout << "\n\nSelection Sort: \n";
+    selectionSort(arr2, size_2);
+    cetakArray(arr2, size_2);
+
+    cout << "\n\nInsertion Sort: \n";
+    insertionSort(arr3, size_3);
+    cetakArray(arr3, size_3);
+
+    cout << "\n\nQuick Sort: \n";
+    quickSort(arr4, 0, size_4 - 1);
+    cetakArray(arr4, size_4);
     return 0;
 }
